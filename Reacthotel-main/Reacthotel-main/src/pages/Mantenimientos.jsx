@@ -133,8 +133,8 @@ export default function Mantenimientos() {
   const mantenimientosActivos = mantenimientos.filter(m => !m.resuelto);
 
   return (
-    <div className="p-8 max-w-6xl mx-auto">
-      <div className="flex justify-between items-center mb-6">
+    <div className="p-8 max-w-6xl mx-auto page-shell">
+      <div className="flex justify-between items-center mb-6 page-heading">
         <div>
           <h1 className="text-3xl font-bold text-gray-800">Órdenes de Mantenimiento</h1>
           <p className="text-gray-500 text-sm mt-1">Supervisa y asigna reparaciones activas del hotel</p>

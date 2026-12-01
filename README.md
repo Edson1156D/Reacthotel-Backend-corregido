@@ -73,5 +73,23 @@ cd Reacthotel-main\Reacthotel-main\hotel-backend
 mvn clean package
 ```
 
-La base de datos local utiliza H2 en memoria; sus datos se reinician al detener
-el backend.
+La base de datos local utiliza H2 en `Reacthotel-main\Reacthotel-main\hotel-backend\data\hotel.mv.db`
+y conserva los datos entre reinicios. Los logs se escriben en
+`Reacthotel-main\Reacthotel-main\hotel-backend\logs\hotel-backend.log` con
+rotación configurada.
+
+## Operación y mantenimiento
+
+Ejecuta los comandos desde la raíz de la aplicación:
+
+```powershell
+cd Reacthotel-main\Reacthotel-main
+powershell -ExecutionPolicy Bypass -File ops\instalar-tareas.ps1
+powershell -ExecutionPolicy Bypass -File ops\backup.ps1
+powershell -ExecutionPolicy Bypass -File ops\verify-backup.ps1
+powershell -ExecutionPolicy Bypass -File ops\restore.ps1 -Archivo backups\daily\hotel_AAAAMMDD_HHMMSS.zip
+```
+
+El último comando usa como ejemplo el nombre de archivo que se debe sustituir
+por el backup elegido. Consulta el [plan de mantenimiento](Reacthotel-main/Reacthotel-main/docs/PLAN_MANTENIMIENTO.md)
+para el procedimiento de restauración, el calendario y el checklist.

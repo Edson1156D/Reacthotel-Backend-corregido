@@ -1,0 +1,2 @@
+*.sh text eol=lf
+ops/linux/crontab text eol=lf

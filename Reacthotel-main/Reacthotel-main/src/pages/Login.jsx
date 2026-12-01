@@ -26,67 +26,74 @@ export default function Login() {
   };
 
   return (
-    <div 
-      className="min-h-screen flex items-center justify-center bg-cover bg-center relative"
-      // Imagen de alta calidad de Unsplash de un hotel/resort
-      style={{ backgroundImage: "url('https://img.magnific.com/foto-gratis/hermosas-piscinas-al-aire-libre-lujo-hoteles-resorts_74190-7433.jpg?semt=ais_hybrid&w=740&q=80')" }}
-    >
-      {/* Overlay oscuro con desenfoque para darle elegancia y resaltar el formulario */}
-      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
-
-      {/* Contenedor del formulario (Efecto Vidrio / Glassmorphism) */}
-      <div className="relative z-10 w-full max-w-md p-10 bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl mx-4">
-        
-        {/* Cabecera amigable */}
-        <div className="text-center mb-8">
-          <span className="text-5xl block mb-4">🏨</span>
-          <h2 className="text-3xl font-extrabold text-gray-900 mb-2">¡Hola de nuevo!</h2>
-          <p className="text-gray-600 font-medium">Ingresa a tu panel de administración</p>
+    <div className="login-screen">
+      <section className="login-brand-panel">
+        <div className="login-brand">
+          <span className="login-brand-mark">H</span>
+          <span className="login-brand-copy">
+            <strong>Hotel Admin</strong>
+            <small>GESTIÓN HOTELERA</small>
+          </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">
-              Correo Electrónico
-            </label>
-            <input 
-              type="email" 
-              required
-              placeholder="ejemplo@hotel.com"
-              className="w-full px-5 py-3 rounded-xl border border-gray-300 focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">
-              Contraseña
-            </label>
-            <input 
-              type="password" 
-              required
-              placeholder="••••••••"
-              className="w-full px-5 py-3 rounded-xl border border-gray-300 focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-            />
-          </div>
-
-          <button 
-            disabled={isLoading}
-            className="w-full flex justify-center py-4 px-4 rounded-xl text-base font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
-          >
-            {isLoading ? 'Iniciando sesión...' : 'Ingresar al Sistema'}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <p className="text-xs text-gray-500">
-            Sistema de Gestión Hotelera © 2026
-          </p>
+        <div className="login-brand-message">
+          <p className="login-kicker">PLATAFORMA DE OPERACIÓN</p>
+          <h1>La gestión de tu hotel, en un solo lugar.</h1>
+          <p>Coordina huéspedes, reservas y habitaciones desde una experiencia clara y sencilla.</p>
         </div>
-      </div>
+
+        <div className="login-brand-footer">
+          <span>OPERACIONES · RESERVAS · ESTADÍAS</span>
+          <span>© 2026 Hotel Admin</span>
+        </div>
+      </section>
+
+      <section className="login-form-panel">
+        <div className="login-card">
+          <div className="login-card-heading">
+            <span className="login-mobile-mark">H</span>
+            <p className="login-kicker">BIENVENIDO DE NUEVO</p>
+            <h2>Inicia sesión</h2>
+            <p>Accede a tu panel de administración.</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="login-form">
+            <div>
+              <label htmlFor="login-email">Correo electrónico</label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                autoComplete="username"
+                placeholder="ejemplo@hotel.com"
+                className="login-input"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="login-password">Contraseña</label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                placeholder="••••••••"
+                className="login-input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <button type="submit" disabled={isLoading} className="login-submit">
+              {isLoading ? 'Iniciando sesión...' : 'Ingresar al sistema'}
+            </button>
+          </form>
+
+          <p className="login-copyright">Sistema de Gestión Hotelera · 2026</p>
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { formatCurrency } from '../utils/formatCurrency';
 import { 
     getFacturas, createFactura, updateFactura, deleteFactura, 
     getReservas, updateReserva, 
@@ -115,22 +116,113 @@ import {
         return { cliente, hab };
     };
 
+    const descargarHistorialPDF = async () => {
+        if (facturas.length === 0) {
+            toast.error('No hay facturas para exportar');
+            return;
+        }
+
+        try {
+            const { default: jsPDF } = await import('jspdf');
+            const documento = new jsPDF();
+            const anchoPagina = documento.internal.pageSize.getWidth();
+            const altoPagina = documento.internal.pageSize.getHeight();
+            const margen = 16;
+            const anchoTexto = anchoPagina - margen * 2;
+            const fechaGeneracion = new Date();
+            let posicionY = margen;
+
+            const agregarEncabezado = () => {
+                documento.setFont('helvetica', 'bold');
+                documento.setFontSize(18);
+                documento.text('Historial de facturas', margen, posicionY);
+                documento.setFont('helvetica', 'normal');
+                documento.setFontSize(9);
+                documento.text(`Generado: ${fechaGeneracion.toLocaleString('es-ES')}`, margen, posicionY + 7);
+                documento.text(`Facturas: ${facturas.length}`, anchoPagina - margen, posicionY + 7, { align: 'right' });
+                posicionY += 17;
+            };
+
+            agregarEncabezado();
+
+            facturas.forEach((factura) => {
+                const detalles = obtenerDetallesReserva(factura.reserva_id);
+                const nombreCliente = detalles?.cliente
+                    ? `${detalles.cliente.nombre} ${detalles.cliente.apellido}`
+                    : 'No disponible';
+                const numeroHabitacion = detalles?.hab?.numero || 'No disponible';
+                const lineas = [
+                    `Factura #${factura.id} | Estado: ${factura.estado}`,
+                    `Reserva: #${factura.reserva_id}`,
+                    `Titular: ${nombreCliente}`,
+                    `Habitación: ${numeroHabitacion}`,
+                    `Total: ${formatCurrency(factura.total)}`,
+                    ...(factura.notas ? documento.splitTextToSize(`Notas: ${factura.notas}`, anchoTexto) : [])
+                ].flatMap(linea => documento.splitTextToSize(linea, anchoTexto));
+                documento.setDrawColor(220);
+                documento.line(margen, posicionY - 3, anchoPagina - margen, posicionY - 3);
+                lineas.forEach((linea, indice) => {
+                    if (posicionY + 5 > altoPagina - margen) {
+                        documento.addPage();
+                        posicionY = margen;
+                        agregarEncabezado();
+                        documento.setDrawColor(220);
+                        documento.line(margen, posicionY - 3, anchoPagina - margen, posicionY - 3);
+                        documento.setFont('helvetica', 'normal');
+                        documento.setFontSize(8);
+                        documento.text(`Continuación de factura #${factura.id}`, margen, posicionY);
+                        posicionY += 5;
+                    }
+                    documento.setFont('helvetica', indice === 0 ? 'bold' : 'normal');
+                    documento.setFontSize(indice === 0 ? 11 : 9);
+                    documento.text(linea, margen, posicionY);
+                    posicionY += 5;
+                });
+                posicionY += 5;
+            });
+
+            const totalPaginas = documento.getNumberOfPages();
+            for (let pagina = 1; pagina <= totalPaginas; pagina += 1) {
+                documento.setPage(pagina);
+                documento.setFont('helvetica', 'normal');
+                documento.setFontSize(8);
+                documento.text(`Página ${pagina} de ${totalPaginas}`, anchoPagina - margen, altoPagina - 8, { align: 'right' });
+            }
+
+            documento.save(`historial-facturas-${fechaGeneracion.toISOString().slice(0, 10)}.pdf`);
+        } catch (error) {
+            console.error('Error al generar el historial de facturas en PDF', error);
+            toast.error('No se pudo generar el PDF del historial');
+        }
+    };
+
     return (
-        <div className="p-8 max-w-6xl mx-auto">
+        <div className="p-8 max-w-6xl mx-auto page-shell">
         {/* Header Premium */}
-        <div className="sticky top-0 bg-white/40 backdrop-blur-xl z-10 pb-6 mb-6 border-b border-white/50 pt-4 px-4 rounded-b-2xl shadow-sm flex justify-between items-end">
+        <div className="sticky top-0 bg-white/40 backdrop-blur-xl z-10 pb-6 mb-6 border-b border-white/50 pt-4 px-4 rounded-b-2xl shadow-sm flex justify-between items-end page-heading">
             <div>
             <h1 className="text-4xl font-extrabold text-stone-900 tracking-tight drop-shadow-sm">Facturación y Pagos</h1>
             <p className="text-sm text-stone-700 mt-1 font-bold">Gestiona los comprobantes y el cierre de reservas</p>
             </div>
-            <button 
-            onClick={() => setMostrarForm(!mostrarForm)}
-            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-lg border border-white/40 backdrop-blur-md ${
-                mostrarForm ? 'bg-white/60 text-stone-800 hover:bg-white/80' : 'bg-amber-700/90 text-white hover:bg-amber-800 hover:-translate-y-0.5'
-            }`}
-            >
-            {mostrarForm ? "✕ Cancelar" : "＋ Emitir Factura"}
-            </button>
+            <div className="flex flex-wrap justify-end gap-3">
+                <button
+                type="button"
+                onClick={descargarHistorialPDF}
+                disabled={facturas.length === 0}
+                className="flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-lg border border-white/40 bg-white/70 text-stone-800 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                Descargar historial PDF
+                </button>
+                <button
+                type="button"
+                onClick={() => setMostrarForm(!mostrarForm)}
+                className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-lg border border-white/40 backdrop-blur-md ${
+                    mostrarForm ? 'bg-white/60 text-stone-800 hover:bg-white/80' : 'bg-amber-700/90 text-white hover:bg-amber-800 hover:-translate-y-0.5'
+                }`}
+                >
+                {mostrarForm ? "✕ Cancelar" : "＋ Emitir Factura"}
+                </button>
+            </div>
         </div>
 
         {/* Formulario de Emisión */}
@@ -221,7 +313,7 @@ import {
                 <div className="flex flex-col sm:flex-row items-center gap-8 w-full lg:w-auto justify-between lg:justify-end border-t border-white/50 lg:border-t-0 pt-6 lg:pt-0">
                     <div className="text-center lg:text-right">
                     <span className="text-stone-500 font-medium block text-xs uppercase tracking-wider mb-1">Monto a pagar</span> 
-                    <p className="font-black text-5xl text-stone-900 tracking-tight drop-shadow-sm">${f.total}</p>
+                    <p className="font-black text-5xl text-stone-900 tracking-tight drop-shadow-sm">{formatCurrency(f.total)}</p>
                     </div>
 
                     <div className="flex flex-col gap-2 w-full sm:w-auto">

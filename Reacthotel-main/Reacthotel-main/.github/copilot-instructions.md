@@ -1,3 +1,6 @@
+# Instrucciones de Copilot
+
+```instructions
 Eres mi asistente para construir el backend en Java de un sistema de gestión de hotel. El front (React + Vite) ya existe y el backend debe ofrecerle exactamente lo que ese front consume.
 
 REGLAS OBLIGATORIAS EN TODO EL PROYECTO
@@ -13,3 +16,16 @@ REGLAS OBLIGATORIAS EN TODO EL PROYECTO
 10. Al terminar cada tarea, lista los archivos creados y qué endpoints quedan listos para probar en Swagger.
 
 Responde solo "entendido" y resume estas reglas en 5 líneas.
+
+##PLAN DE MANTENIMIENTO (reglas adicionales)
+
+En esta etapa solo se agrega infraestructura de mantenimiento. El API ya está terminado.
+
+1. NO modifiques los 29 endpoints, ni entidades, DTOs, servicios, controladores, seguridad, roles, estados ni reglas de negocio. El módulo "Mantenimientos" de la app (mantenimiento de habitaciones) NO tiene relación con este plan.
+2. NO modifiques pom.xml ni código Java. Los únicos archivos existentes que se pueden cambiar son application-dev.properties, .gitignore y README.md.
+3. NO instales ni exijas software nuevo: solo lo que ya hay en mi PC (Windows, JDK, Maven, Windows PowerShell 5.1 y Git). Nada de Docker, PostgreSQL ni módulos externos de PowerShell.
+4. Los scripts .ps1 deben funcionar en Windows PowerShell 5.1: `$ErrorActionPreference = 'Stop'`, rutas calculadas desde $PSScriptRoot (nunca absolutas fijas), logs con fecha y hora, y código de salida distinto de 0 si algo falla. Usa solo caracteres ASCII en los textos de los scripts (sin tildes ni ñ) para evitar problemas de codificación en PowerShell 5.1.
+5. Ningún secreto en el repositorio.
+6. Comentarios y documentación en español (en los scripts, sin tildes por la regla 4).
+7. Si algo falta o es ambiguo, pregúntame antes de escribir código.
+8. Al terminar cada tarea, lista los archivos creados o modificados y dime exactamente cómo probarlos.

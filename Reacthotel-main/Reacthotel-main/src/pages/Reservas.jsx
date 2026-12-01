@@ -171,8 +171,8 @@ import {
     const obtenerNumeroHabitacion = (id) => { const h = habitaciones.find(h => h.id === id); return h ? `Hab. ${h.numero}` : 'N/A'; };
 
     return (
-        <div className="p-8 max-w-7xl mx-auto">
-        <div className="sticky top-0 bg-white/40 backdrop-blur-xl z-10 pb-6 mb-6 border-b border-white/50 pt-4 px-4 rounded-b-2xl shadow-sm flex justify-between items-end">
+        <div className="p-8 max-w-7xl mx-auto page-shell">
+        <div className="sticky top-0 bg-white/40 backdrop-blur-xl z-10 pb-6 mb-6 border-b border-white/50 pt-4 px-4 rounded-b-2xl shadow-sm flex justify-between items-end page-heading">
             <div>
             <h1 className="text-4xl font-extrabold text-stone-900 tracking-tight drop-shadow-sm">Agenda de Reservas</h1>
             <p className="text-sm text-stone-700 mt-1 font-bold">Inteligencia automática de asignación y cruces</p>

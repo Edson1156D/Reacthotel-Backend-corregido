@@ -1,0 +1,6 @@
+# Da permisos de ejecucion con: chmod +x ops/linux/*.sh
+# Instala estas tareas desde la raiz del proyecto con: crontab ops/linux/crontab
+# Cambia /opt/reacthotel por la ruta real de instalacion; es solo un ejemplo.
+0 2 * * *   /opt/reacthotel/ops/linux/backup.sh
+30 3 * * 0  /opt/reacthotel/ops/linux/verify-backup.sh
+*/5 * * * * /opt/reacthotel/ops/linux/healthcheck.sh

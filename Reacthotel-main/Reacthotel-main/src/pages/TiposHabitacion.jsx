@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { formatCurrency } from '../utils/formatCurrency';
 import { getTiposHabitacion, createTipoHabitacion, updateTipoHabitacion, deleteTipoHabitacion } from '../api/services';
 import toast from 'react-hot-toast';
 
@@ -84,8 +85,8 @@ export default function TiposHabitacion() {
     const imagenPorDefecto = "https://www.swissotel.com/assets/0/92/2119/2178/2217/2219/6442451722/83eb355a-2f1c-49d8-ad51-1ccce3b52b33.jpg";
 
     return (
-        <div className="p-8 max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
+        <div className="p-8 max-w-6xl mx-auto page-shell">
+        <div className="flex justify-between items-center mb-6 page-heading">
             <h1 className="text-3xl font-bold text-gray-800">Tipos de Habitación</h1>
             <button 
             onClick={() => mostrarForm ? limpiarFormulario() : setMostrarForm(true)}
@@ -102,7 +103,7 @@ export default function TiposHabitacion() {
             </div>
             <input required type="text" placeholder="Nombre (ej. Suite)" className="p-2 border rounded" 
                 value={nuevoTipo.nombre} onChange={(e) => setNuevoTipo({...nuevoTipo, nombre: e.target.value})} />
-            <input required type="number" step="0.01" placeholder="Precio por Noche ($)" className="p-2 border rounded" 
+            <input required type="number" step="0.01" placeholder="Precio por Noche (S/)" className="p-2 border rounded"
                 value={nuevoTipo.precio_noche} onChange={(e) => setNuevoTipo({...nuevoTipo, precio_noche: e.target.value})} />
             <input required type="number" min="1" placeholder="Capacidad (Personas)" className="p-2 border rounded" 
                 value={nuevoTipo.capacidad} onChange={(e) => setNuevoTipo({...nuevoTipo, capacidad: e.target.value})} />
@@ -135,7 +136,7 @@ export default function TiposHabitacion() {
                 
                 <div className="flex justify-between items-center mb-4 text-sm bg-gray-50 p-2 rounded">
                     <span className="font-semibold text-gray-700">👤 {tipo.capacidad} pers.</span>
-                    <span className="font-bold text-green-700 text-lg">${tipo.precio_noche}</span>
+                    <span className="font-bold text-green-700 text-lg">{formatCurrency(tipo.precio_noche)}</span>
                 </div>
 
                 <div className="flex justify-between border-t pt-3">
